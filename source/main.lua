@@ -7,6 +7,7 @@ import "victime"
 import "obstacles"
 import "player"
 import "camera"
+import "menuPrincipal"
 
 local gfx = playdate.graphics
 
@@ -34,12 +35,12 @@ end
 
 gameSetup()
 
+
 function playdate.update()
     dt = playdate.getElapsedTime()
     playdate.resetElapsedTime()
 
     Camera.suivre(playerSprite)
-
     
     gfx.sprite.redrawBackground()
     gfx.sprite.update()
