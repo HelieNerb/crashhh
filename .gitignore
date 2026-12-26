@@ -1,0 +1,6 @@
+# Jeu compilé par pdc
+*.pdx/
+*.pdx.zip
+
+# macOS
+.DS_Store

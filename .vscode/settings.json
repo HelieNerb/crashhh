@@ -1,0 +1,7 @@
+{
+  "Lua.runtime.version": "Lua 5.4",
+  "Lua.runtime.nonstandardSymbol": ["+=", "-=", "*=", "/="],
+  "Lua.runtime.special": { "import": "require" },
+  "Lua.diagnostics.globals": ["playdate", "import"],
+  "Lua.workspace.library": ["~/Developer/PlaydateSDK/CoreLibs"]
+}
