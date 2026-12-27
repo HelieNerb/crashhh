@@ -1,0 +1,17 @@
+{
+  "depart": { "x": 44, "y": 203 },
+  "objets": [
+    { "type": "sol", "x": 0, "y": 224, "largeur": 300 },
+    { "type": "victime", "x": 200, "y": 224 },
+    { "type": "rampe", "x": 280, "y": 210 },
+    { "type": "sol", "x": 900, "y": 100, "largeur": 500 },
+    { "type": "victime", "x": 1000, "y": 80 },
+    { "type": "victime", "x": 1100, "y": 80 },
+    { "type": "victime", "x": 1200, "y": 80 },
+    { "type": "stop", "x": 1370, "y": 80 },
+    { "type": "sol", "x": 1300, "y": 40, "largeur": 500 },
+    { "type": "victime", "x": 1360, "y": 20 },
+    { "type": "victime", "x": 1460, "y": 20 },
+    { "type": "victime", "x": 1560, "y": 20 }
+  ]
+}

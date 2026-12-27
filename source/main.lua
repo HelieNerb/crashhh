@@ -8,10 +8,12 @@ import "obstacles"
 import "player"
 import "camera"
 import "menuPrincipal"
+import "chargerNiveau"
 
 local gfx = playdate.graphics
 
 local playerSprite = nil
+local level = nil
 
 score = 0
 dt = 0
@@ -39,7 +41,7 @@ function playdate.update()
         
         gfx.sprite.redrawBackground()
         gfx.sprite.update()
-        playdate.timer.updateTimers()
+
 
         --textes
         local texteVitesse = string.format("Vitesse : %.1f", math.abs(playerSprite.xSpeed))
@@ -55,23 +57,35 @@ function playdate.update()
         gfx.fillRect(x - 2, y - 2, 110, 22)
         gfx.setColor(gfx.kColorBlack)
         gfx.drawText(texteScore, x, y)
-    end 
 
+
+
+    end
+    playdate.timer.updateTimers()
 end
 
 function gameSetup()
 
+    playerSprite = Player(0, 0)
     Camera.initFond()
+    chargerNiveau("levels/niveau1.json", playerSprite)
 
-    local sol = gfx.sprite.new(gfx.image.new(10000, 16, gfx.kColorBlack))
-    sol:setCenter(0, 0)
-    sol:moveTo(0, 224)
-    sol:setCollideRect(0, 0, sol:getSize())
-    sol:add()
+end 
 
-    playerSprite = Player(10, 120)
-    for i = 1, 50 do
-        Victime(200 + i * 100, 120)
+function gameEnd()
+    etat = "fin"
+    gfx.sprite.removeAll()
+    gfx.sprite.update()
+
+    playdate.timer.performAfterDelay(3000, function() 
+        playdate:restart()
+    end)
+    
+end 
+
+--debug
+function playdate.keyPressed(key)
+    if key == "p" and etat == "jeu" then
+        print( "X : " .. tostring(playerSprite.x) .. ", Y : " .. tostring(playerSprite.y) ) 
     end 
-
 end 

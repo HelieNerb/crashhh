@@ -20,12 +20,11 @@ end
 function Victime:hit()
     local deadImage = gfx.image.new("images/dead")
     self:setImage(deadImage)
-    self:setCollideRect(0, 0, self:getSize())
+    self:clearCollideRect()
     self.isVictime = false
     local scoreIncrease = 1
 
     score = score + scoreIncrease 
-
 
     playdate.timer.performAfterDelay(3000, function() 
         self:remove()
@@ -39,11 +38,15 @@ function Victime:update()
     self.vitesseX = math.max(0, self.vitesseX - 5 * dt)
 
 
-    local _, _, collisions, nombre = self:moveWithCollisions(self.x + self.vitesseX, self.y + self.vitesseY)
-    for i = 1, nombre do
-        if collisions[i].normal.y == -1 then   -- posée sur le sol
-            self.vitesseY = 0
+    if self.isVictime then 
+        local _, _, collisions, nombre = self:moveWithCollisions(self.x + self.vitesseX, self.y + self.vitesseY)
+        for i = 1, nombre do
+            if collisions[i].normal.y == -1 then   -- posée sur le sol
+                self.vitesseY = 0
+            end
         end
+    elseif not self.isVictime then
+        self:moveTo(self.x + self.vitesseX, self.y + self.vitesseY)
     end
 
     if not self.isVictime and self.vitesseY ~= 0 then

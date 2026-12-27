@@ -27,59 +27,79 @@ function Player:update()
     local maxFallSpeed = 15
     local gravite = 30
 
-    if self.xSpeed > 0 then
-        self.xSpeed = math.max(0, self.xSpeed - 20*dt)
-    elseif self.xSpeed < 0 then
-        self.xSpeed = math.min(0, self.xSpeed + 20*dt)
-    end
+    if not self.isDead then
+        if self.xSpeed > 0 then
+            self.xSpeed = math.max(0, self.xSpeed - 20*dt)
+        elseif self.xSpeed < 0 then
+            self.xSpeed = math.min(0, self.xSpeed + 20*dt)
+        end
 
-    if playdate.buttonIsPressed(playdate.kButtonRight) and not self.isDead then 
-        self.xSpeed = math.min(vitesseMax, self.xSpeed + acceleration * dt)
-    end 
+        if playdate.buttonIsPressed(playdate.kButtonRight) and not self.isDead then 
+            self.xSpeed = math.min(vitesseMax, self.xSpeed + acceleration * dt)
+        end 
 
-    if playdate.buttonIsPressed(playdate.kButtonLeft) and not self.isDead then 
-        self.xSpeed = math.max(-vitesseReculMax, self.xSpeed - acceleration * dt)
-    end 
+        if playdate.buttonIsPressed(playdate.kButtonLeft) and not self.isDead then 
+            self.xSpeed = math.max(-vitesseReculMax, self.xSpeed - acceleration * dt)
+        end 
 
-    if playdate.buttonJustPressed(playdate.kButtonA) and not self.isDead and self.ySpeed == 0 then 
-        self.ySpeed = -12
+        if playdate.buttonJustPressed(playdate.kButtonA) and not self.isDead and self.ySpeed == 0 then 
+            self.ySpeed = -12
+        end 
     end 
 
     self.ySpeed = math.min(maxFallSpeed, self.ySpeed + gravite * dt)
 
-    local _, _, collisions, nombre = self:moveWithCollisions(self.x + self.xSpeed, self.y + self.ySpeed)
+    if not self.isDead then
+        local _, _, collisions, nombre = self:moveWithCollisions(self.x + self.xSpeed, self.y + self.ySpeed)
 
-    local surRampe = false
-    for i = 1, nombre do 
-        c = collisions[i]
-        if c.other.isRampe then 
-            surRampe = true
-        elseif c.normal.y ~= 0 then
-            self.ySpeed = 0
+        local surRampe = false
+        local surStop = false
+        for i = 1, nombre do 
+            c = collisions[i]
+            if c.other.isRampe then 
+                surRampe = true
+            elseif c.other.isStop then
+                surStop = true
+            elseif c.normal.y ~= 0 then
+                self.ySpeed = 0
+            end
         end
-    end
-    --saut rampe
-    if surRampe then 
-        self.xSpeed = 30
-        self.ySpeed = -20
-    end 
+        --saut rampe
+        if surRampe then 
+            self.xSpeed = 30
+            self.ySpeed = -20
+        end 
+        --sur stop
+        if surStop then
+            self.xSpeed = -15
+            self.ySpeed = -15
+            self.isDead = true 
+            self:clearCollideRect()
+        end 
 
-    --fait tourner le joueur si mort
-    if self.isDead then
+
+
+    elseif self.isDead then 
+        self:moveTo(self.x + self.xSpeed, self.y + self.ySpeed)
+
+        --tourner si mort
         self.angle = (self.angle + 360*dt) % 360
         self:setRotation(self.angle)
+
+        playdate.timer.performAfterDelay(3000, function() 
+            gameEnd()
+        end)
+    end 
+
+
+    if self.y > 500 then
+        self.isDead = true
     end 
 end 
 
 function Player:collisionResponse(other)
     if other.isVictime then 
         other:projeter(self.xSpeed >= 0 and 1 or -1, self.xSpeed)
-    end 
-
-    if other.isStop then
-        self.isDead = true 
-        self.xSpeed = -30
-        self.ySpeed = -10
     end 
 
     if other.traversable then

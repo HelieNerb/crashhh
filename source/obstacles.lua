@@ -23,8 +23,22 @@ function Stop:init(x,y)
     local imageStop = gfx.image.new("images/stop")
     self:setImage(imageStop)
     self:moveTo(x, y)
-    self:setCollideRect(0, 0, self:getSize())
+    local sizeX, sizeY = self:getSize()
+    self:setCollideRect(10, 10, sizeX - 10, sizeY - 10)
     self.traversable = true
     self.isStop = true
     self:add()
+end 
+
+class("Sol").extends(gfx.sprite)
+
+function Sol:init(x, y, l)
+    Sol.super.init(self)
+
+        local solImg = gfx.image.new(l, 10, gfx.kColorBlack)
+        self:setImage(solImg)
+        self:setCenter(0, 0)
+        self:moveTo(x, y)
+        self:setCollideRect(0, 0, self:getSize())
+        self:add()
 end 
