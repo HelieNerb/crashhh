@@ -41,6 +41,19 @@ local function listerNiveaux()
     choix = 1
 end 
 
+local menuSysteme = playdate.getSystemMenu()
+
+local function retourSelection()
+    if minuterieFin then 
+        minuterieFin:remove()
+        minuterieFin = nil
+    end 
+    menuSysteme:removeAllMenuItems()
+    gfx.sprite.removeAll()
+    gfx.setDrawOffset(0, 0)
+    etat = "selection"
+end 
+
 local function lancerNiveau(fichier)
     if minuterieFin then
         minuterieFin:remove()
@@ -57,6 +70,12 @@ local function lancerNiveau(fichier)
     totalVictimes = 0
     chargerNiveau("levels/" ..fichier, playerSprite)
     etat = "jeu"
+
+    menuSysteme:removeAllMenuItems()
+    menuSysteme:addMenuItem("Recommencer", function()
+        lancerNiveau(fichier)
+    end)
+    menuSysteme:addMenuItem("Niveaux", retourSelection)
 end 
 
 local function ecranResultat(titre)
@@ -164,3 +183,4 @@ function playdate.keyPressed(key)
         print( "X : " .. tostring(playerSprite.x) .. ", Y : " .. tostring(playerSprite.y) ) 
     end 
 end
+
