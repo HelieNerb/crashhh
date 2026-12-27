@@ -103,7 +103,7 @@ end
 
 function Player:collisionResponse(other)
     if other.isVictime then 
-        other:projeter(self.xSpeed >= 0 and 1 or -1, self.xSpeed)
+        other:projeter(self.xSpeed >= 0 and 1 or -1, math.abs(self.xSpeed))
     end 
 
     if other.traversable then

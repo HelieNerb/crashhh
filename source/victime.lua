@@ -35,7 +35,11 @@ function Victime:update()
 
 
     self.vitesseY = math.min(15, self.vitesseY + 10 * dt)
-    self.vitesseX = math.max(0, self.vitesseX - 5 * dt)
+    if self.vitesseX > 0 then
+        self.vitesseX = math.max(0, self.vitesseX - 5 * dt)
+    elseif self.vitesseX < 0 then
+        self.vitesseX = math.min(0, self.vitesseX + 5 * dt)
+    end
 
 
     if self.isVictime then 
