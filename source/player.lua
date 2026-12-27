@@ -8,6 +8,7 @@ function Player:init(x, y)
     self.xSpeed = 0
     self.ySpeed = 0
     self.isPlayer = true
+    self.reachedEnd = false
 
     Player.super.init(self)
 
@@ -54,12 +55,15 @@ function Player:update()
 
         local surRampe = false
         local surStop = false
+        local surDrapeau = false
         for i = 1, nombre do 
             c = collisions[i]
             if c.other.isRampe then 
                 surRampe = true
             elseif c.other.isStop then
                 surStop = true
+            elseif c.other.isFlag then
+                surDrapeau = true 
             elseif c.normal.y ~= 0 then
                 self.ySpeed = 0
             end
@@ -76,6 +80,10 @@ function Player:update()
             self.isDead = true 
             self:clearCollideRect()
         end 
+        --sur drapeau
+        if surDrapeau then 
+            self.reachedEnd = true
+        end 
 
 
 
@@ -85,10 +93,6 @@ function Player:update()
         --tourner si mort
         self.angle = (self.angle + 360*dt) % 360
         self:setRotation(self.angle)
-
-        playdate.timer.performAfterDelay(3000, function() 
-            gameEnd()
-        end)
     end 
 
 

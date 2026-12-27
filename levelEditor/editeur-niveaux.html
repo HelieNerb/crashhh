@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Éditeur de niveaux</title>
+<style>
+body{margin:0;font:14px system-ui,sans-serif;background:#eee;color:#222}
+header,footer{padding:8px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button.actif{background:#222;color:#fff}
+#vue{overflow:auto;height:62vh;background:#d6d3cc;border-block:1px solid #999}
+canvas{display:block;image-rendering:pixelated;cursor:crosshair}
+textarea{width:100%;height:160px;font:12px monospace}
+input[type=number]{width:70px}
+</style></head><body>
+<header id="outils"></header>
+<header>
+ <label>Largeur du sol <input type="number" id="largeur" value="300" min="10" step="10"></label>
+ <label><input type="checkbox" id="aimant" checked> Poser sur le sol</label>
+ <label>Zoom <select id="zoom"><option>1</option><option selected>2</option><option>3</option></select></label>
+ <span id="pos"></span>
+</header>
+<div id="vue"><canvas id="c"></canvas></div>
+<footer>
+ <button id="dl">Télécharger le JSON</button><button id="copier">Copier</button>
+ <label>Ouvrir <input type="file" id="ouvrir" accept=".json"></label>
+ <button id="vider">Tout effacer</button>
+ <span>Clic : poser ou déplacer · clic droit ou Suppr : supprimer</span>
+</footer>
+<footer><textarea id="json" readonly></textarea></footer>
+<script>
+const SRC = {"car": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAApCAYAAACFki9MAAAAAXNSR0IB2cksfwAAAARnQU1BAACxjwv8YQUAAAAgY0hSTQAAeiYAAICEAAD6AAAAgOgAAHUwAADqYAAAOpgAABdwnLpRPAAAAAZiS0dEAP8A/wD/oL2nkwAAAAlwSFlzAAAuIwAALiMBeKU/dgAAAAd0SU1FB+oMGgw3IVQrgbAAAAD6SURBVGje7VnLDgQhCLPE///l7nWTnQc4usNDzsRAKQW1tW3btlU2KHxo9A9lYvRndQDSgYAHSaMSAGlBQAC6463DGZSpUw5mgpZVWR/s9Rm7wd0ZfymCOBY6nADPVQB4VfmlQMhb6uttE2SA5JcwQQJWHjNjRNZLjratpdUyVmfAT+49mfqfLVec+R4QtdqoBoBqRPaKwld5CqQHwLwkZW0B9TvHboHqAHSDckZZkEyxi2FsMGjyl7FDiVqE/0HrGoxvBuCGMnDOBCpjV1U5yl+BZfwdxY7KUwCVxyBGhc6zEA7Hrv3xyTIFoBENDoqM96svHl0asm6CH1y7OUlBnTTxAAAAAElFTkSuQmCC", "personnage": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAApCAYAAAArpDnNAAAAAXNSR0IB2cksfwAAAARnQU1BAACxjwv8YQUAAAAgY0hSTQAAeiYAAICEAAD6AAAAgOgAAHUwAADqYAAAOpgAABdwnLpRPAAAAAZiS0dEAP8A/wD/oL2nkwAAAAlwSFlzAAAuIwAALiMBeKU/dgAAAAd0SU1FB+oMGg8qAOVoQ6sAAACnSURBVFjD7ZfBDsAgCEMt8f9/ubvs6BKEQjQZ560F9qzZGH/99RY2n2dUFwUmS20UGCz1p3jtn03NwDSIdGVieKAwQgZvEx8Xdhgxsw4PDPRoT3XnUbxlsaZOBiiQZQZ1G03VZoSCxF7qVk3E41YXpY7KZCi/Ju7A+3gjXpcM3gmgNKKiWYi+BdRGiK7SgtNsp/7OC8hAYgJqXQ2Y+Bikfj0kV0lbMjyaCx1GIclw6gAAAABJRU5ErkJggg==", "rampe": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAAAXNSR0IB2cksfwAAAARnQU1BAACxjwv8YQUAAAAgY0hSTQAAeiYAAICEAAD6AAAAgOgAAHUwAADqYAAAOpgAABdwnLpRPAAAAAZiS0dEAP8A/wD/oL2nkwAAAAlwSFlzAAAuIwAALiMBeKU/dgAAAAd0SU1FB+oMGhE6GkRwJvoAAACjSURBVEjHxZdLDsQwCENta+5/ZWbX1TRDCMQs89GrjUVU4n4FANABBQDBVHSovQUOh+JwWB2OHocjXLHgPHufCyp/ipMD2gWOyp6mQ/R2RgMhYuYsB5KbckND9v4VxWYos3d4SWm5x6lptAPnYJCWcDZAS3A19HQ7WCtwFD8oDVfnGNyB62AMHtnOw/Sy6owK6T2dZA94B1p5VPi2GDCU7RfmC0CbMhlORb8oAAAAAElFTkSuQmCC", "stop": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABsAAAApCAYAAADEZlLzAAAAAXNSR0IB2cksfwAAAARnQU1BAACxjwv8YQUAAAAgY0hSTQAAeiYAAICEAAD6AAAAgOgAAHUwAADqYAAAOpgAABdwnLpRPAAAAAZiS0dEAP8A/wD/oL2nkwAAAAlwSFlzAAAuIwAALiMBeKU/dgAAAAd0SU1FB+oMGhIfOHulCaAAAACqSURBVFjD7ZXBDoAwCENXsv//5Xo10Q62MeMBEg9O5EFWoLWysr8YxDkPxHx84MlCcAj0CvRgCAZlBAjhjI1qZNJ9IYAnKqhKTWTB23MHjEDwEuorEhaVugLrAxCd9oB4l2bBypSAOKNOGzgqAMR9hpvuE+lbQvAWHQyWOJq4M652RxVm+ixlHs6sGCzsuk/2GVYcmA3JuDOc+oEZsMw+K1jBClawgv0ddgG6ESZHBvS7pgAAAABJRU5ErkJggg==", "drapeau": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABsAAAApCAYAAADEZlLzAAAAAXNSR0IB2cksfwAAAARnQU1BAACxjwv8YQUAAAAgY0hSTQAAeiYAAICEAAD6AAAAgOgAAHUwAADqYAAAOpgAABdwnLpRPAAAAAZiS0dEAP8A/wD/oL2nkwAAAAlwSFlzAAAuIwAALiMBeKU/dgAAAAd0SU1FB+oMGw4yB0BpQwMAAACySURBVFjD7dbNDsQgCARgx/D+r8yetnGbtA4wuhc59VDyCcGf1jYGhm8n/lmOyVCQkATOYim0ioVQCCAaVWOvKMiRdwXYiSRPTqDfF9mJBAxQZuR9hmGAnqpEFOyz1QjaeeVb4CjDQ4vpIWIHBJPKnWkts8/KFX3DCpBnN56TUCkssk/+dZ+lHFsNRNsou9OqVwzUAyJ7+NhqIHpcyd6NtgOJVCbFsBNrBzvYwQ52sJ/4AHJUJFdT2l5EAAAAAElFTkSuQmCC"};
+const TYPES = ["depart","sol","victime","rampe","stop","drapeau"];
+const NOMS = {depart:"Départ",sol:"Sol",victime:"Victime",rampe:"Rampe",stop:"Stop",drapeau:"Drapeau"};
+const IMG = {}; const cle = t => t==="depart" ? "car" : t==="victime" ? "personnage" : t;
+const $ = id => document.getElementById(id);
+const c = $("c"), g = c.getContext("2d");
+let depart = {x:44,y:203}, objets = [], outil = "sol", choisi = null, glisse = null, haut = 0;
+const MORT = 500;
+
+try { const s = JSON.parse(localStorage.getItem("niveau")); if (s) { depart = s.depart; objets = s.objets; } } catch (e) {}
+
+function boite(o){
+  if (o.type==="sol") return {x:o.x,y:o.y,w:o.largeur,h:10};
+  const i = IMG[cle(o.type||"depart")];
+  return {x:o.x-i.width/2,y:o.y-i.height/2,w:i.width,h:i.height};
+}
+function tous(){ return [depart,...objets]; }
+function donnees(){ return {depart:{x:depart.x,y:depart.y},objets}; }
+function texte(){
+  const d = donnees();
+  return '{\n  "depart": '+JSON.stringify(d.depart)+',\n  "objets": [\n'
+    + d.objets.map(o=>"    "+JSON.stringify(o)).join(",\n") + '\n  ]\n}\n';
+}
+function dessiner(){
+  const z = +$("zoom").value;
+  const W = Math.max(1600, ...tous().map(o=>boite(o).x+boite(o).w+600));
+  // toujours 600 px de libre au-dessus de l'objet le plus haut
+  const nouveau = Math.floor((Math.min(0, ...tous().map(o=>boite(o).y)) - 600)/50)*50;
+  const decalage = (haut - nouveau)*z; haut = nouveau;
+  const bas = Math.max(MORT+40, ...tous().map(o=>boite(o).y+boite(o).h+60));
+  const H = bas - haut, defilement = $("vue").scrollTop;
+  c.width = W*z; c.height = H*z; $("vue").scrollTop = defilement + decalage; g.setTransform(z,0,0,z,0,-haut*z); g.imageSmoothingEnabled = false;
+  g.strokeStyle = "#0001"; g.lineWidth = 1;
+  for (let x=0;x<=W;x+=100){ g.beginPath(); g.moveTo(x,haut); g.lineTo(x,bas); g.stroke(); g.fillStyle="#666"; g.fillText(x,x+2,-4); }
+  for (let y=haut;y<=bas;y+=50){ g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); g.fillStyle="#666"; g.fillText("y "+y,2,y-2); }
+  g.strokeStyle="#c00"; g.beginPath(); g.moveTo(0,MORT); g.lineTo(W,MORT); g.stroke(); g.fillStyle="#c00"; g.fillText("mort (y = "+MORT+")",40,MORT+12);
+  for (const o of tous()){
+    const b = boite(o);
+    if (o.type==="sol"){ g.fillStyle="#222"; g.fillRect(b.x,b.y,b.w,b.h); }
+    else g.drawImage(IMG[cle(o.type||"depart")],b.x,b.y);
+    if (o===choisi){ g.strokeStyle="#d0d"; g.strokeRect(b.x,b.y,b.w,b.h); }
+  }
+  g.strokeStyle="#06c"; g.setLineDash([4,4]); g.strokeRect(depart.x-100,depart.y-150,400,240); g.setLineDash([]);
+  $("json").value = texte();
+  try { localStorage.setItem("niveau", JSON.stringify(donnees())); } catch (e) {}
+}
+function souris(e){
+  const r = c.getBoundingClientRect(), z = +$("zoom").value;
+  return {x:(e.clientX-r.left)/z, y:(e.clientY-r.top)/z + haut};
+}
+function sous(p){
+  return tous().reverse().find(o=>{const b=boite(o);return p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;});
+}
+function placer(o,x,y){
+  o.x = Math.max(0, Math.round(x/4)*4); o.y = Math.round(y/4)*4;
+  if ($("aimant").checked && o.type!=="sol"){
+    const b = boite(o), bas = b.y+b.h;
+    const sol = objets.find(s=>s.type==="sol" && o.x>=s.x && o.x<=s.x+s.largeur && Math.abs(bas-s.y)<=12);
+    if (sol) o.y = Math.floor(sol.y-b.h/2);
+  }
+}
+function supprimer(o){ if (o && o!==depart){ objets.splice(objets.indexOf(o),1); choisi=null; dessiner(); } }
+
+c.addEventListener("pointerdown", e=>{
+  if (e.button!==0) return;
+  const p = souris(e); let o = sous(p);
+  // un objet peut être posé sur un sol sans déplacer ce sol
+  if (o && o.type==="sol" && outil!=="sol") o = null;
+  if (!o){
+    if (outil==="depart") o = depart;
+    else {
+      o = {type:outil,x:0,y:0}; if (outil==="sol") o.largeur = Math.max(10, +$("largeur").value||300);
+      objets.push(o);
+    }
+    placer(o,p.x,p.y); glisse = {o,dx:0,dy:0};
+  } else glisse = {o,dx:o.x-p.x,dy:o.y-p.y};
+  choisi = o; if (o.type==="sol") $("largeur").value = o.largeur;
+  c.setPointerCapture(e.pointerId); dessiner();
+});
+c.addEventListener("pointermove", e=>{
+  const p = souris(e); $("pos").textContent = "x "+Math.round(p.x)+" · y "+Math.round(p.y);
+  if (glisse){ placer(glisse.o,p.x+glisse.dx,p.y+glisse.dy); dessiner(); }
+});
+c.addEventListener("pointerup", ()=>glisse=null);
+c.addEventListener("contextmenu", e=>{ e.preventDefault(); supprimer(sous(souris(e))); });
+addEventListener("keydown", e=>{ if ((e.key==="Delete"||e.key==="Backspace") && e.target.tagName!=="INPUT"){ e.preventDefault(); supprimer(choisi); } });
+$("largeur").oninput = ()=>{ if (choisi && choisi.type==="sol"){ choisi.largeur = Math.max(10,+$("largeur").value||10); dessiner(); } };
+$("zoom").onchange = dessiner;
+$("dl").onclick = ()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([texte()],{type:"application/json"})); a.download="niveau1.json"; a.click(); };
+$("copier").onclick = ()=>{ $("json").select(); document.execCommand("copy"); };
+$("ouvrir").onchange = async e=>{
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!d.depart || !Array.isArray(d.objets) || d.objets.some(o=>!TYPES.includes(o.type))) throw 0;
+    depart = d.depart; objets = d.objets; choisi = null; dessiner(); }
+  catch (err) { alert("Ce fichier n'est pas un niveau valide."); }
+  e.target.value = "";
+};
+$("vider").onclick = ()=>{ if (confirm("Effacer tout le niveau ?")){ objets=[]; choisi=null; dessiner(); } };
+for (const t of TYPES){
+  const b = document.createElement("button"); b.textContent = NOMS[t];
+  if (t===outil) b.className="actif";
+  b.onclick = ()=>{ outil=t; choisi=null; [...$("outils").children].forEach(x=>x.className=x===b?"actif":""); dessiner(); };
+  $("outils").append(b);
+}
+Promise.all(Object.entries(SRC).map(([k,v])=>new Promise(ok=>{const i=new Image();i.onload=ok;i.src=v;IMG[k]=i;}))).then(()=>{ dessiner(); $("vue").scrollTop = (depart.y - 150 - haut) * +$("zoom").value; });
+</script></body></html>

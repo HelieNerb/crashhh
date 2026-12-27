@@ -17,23 +17,77 @@ local level = nil
 
 score = 0
 dt = 0
+totalVictimes = 0
 
 local etat = "titre"
 local menu = Menu()
 
+local niveaux, choix = {}, 1
+
+local function listerNiveaux()
+    niveaux = {}
+    for _, fichier in ipairs(playdate.file.listFiles("levels")) do
+        if fichier:match("%.json") then
+            table.insert(niveaux, fichier)
+        end 
+    end 
+    --tri par numero
+    table.sort(niveaux, function(a,b)
+        local na, nb = tonumber(a:match("%d+")) or 0, tonumber(b:match("%d+")) or 0
+        if na ~= nb then return na < nb end
+        return a < b 
+    end)
+    choix = 1
+end 
+
+local function lancerNiveau(fichier)
+    gfx.sprite.removeAll()
+    Camera.initFond()
+    Camera.x, Camera.y = 0, 0
+    score = 0
+
+    playerSprite = Player(0, 0)
+    totalVictimes = 0
+    chargerNiveau("levels/" ..fichier, playerSprite)
+    etat = "jeu"
+end 
+
+local function ecranResultat(titre)
+    gfx.setDrawOffset(0, 0)
+    gfx.clear()
+    gfx.drawTextAligned("*" .. titre .. "*", 200, 60, kTextAlignment.center)
+    gfx.drawTextAligned("Victimes : " .. score .. " / " .. totalVictimes, 200, 110, kTextAlignment.center)
+    gfx.drawTextAligned("A: rejouer     B : niveaux", 200, 180, kTextAlignment.center)
+
+    if playdate.buttonJustPressed(playdate.kButtonA) then
+        lancerNiveau(niveaux[choix])
+    elseif playdate.buttonJustPressed(playdate.kButtonB) then
+        etat = "selection"
+    end 
+end 
+
+function gameEnd()
+    etat = "fin"
+    gfx.sprite.removeAll()
+    gfx.sprite.update()
+
+    playdate.timer.performAfterDelay(3000, function() 
+        playdate:restart()
+    end)
+    
+end 
+
 function playdate.update()
 
     if etat == "titre" then
-        gfx.sprite.update()
         if playdate.buttonJustPressed(playdate.kButtonA) then 
             menu:remove()
-            gfx.sprite.update()
-            etat = "jeu"
-            gameSetup()
+            etat = "selection"
+            listerNiveaux()
         end 
-    end
-
-    if etat == "jeu" then 
+        gfx.sprite.update()
+    
+    elseif etat == "jeu" then 
         dt = playdate.getElapsedTime()
         playdate.resetElapsedTime()
 
@@ -58,34 +112,56 @@ function playdate.update()
         gfx.setColor(gfx.kColorBlack)
         gfx.drawText(texteScore, x, y)
 
+        if playerSprite.isDead then 
+            playdate.timer.performAfterDelay(3000, function()
+                etat = "perdu"
+            end)
+        end 
+
+        if playerSprite.reachedEnd then
+            playdate.timer.performAfterDelay(100, function()
+                etat = "fin"
+            end)
+        end 
+
+    elseif etat == "selection" then
+        if playdate.buttonJustPressed(playdate.kButtonDown) then
+            choix = choix % #niveaux + 1
+        elseif playdate.buttonJustPressed(playdate.kButtonUp) then
+            choix = (choix - 2) % #niveaux + 1
+        end 
+
+        gfx.setDrawOffset(0, 0)
+        gfx.clear()
+        gfx.drawText("*Choisis un niveau*", 20, 10)
+
+        local premier = math.max(1, choix - 7) --la liste défile
+        for i = premier, math.min(#niveaux, premier + 7) do
+            local nom = niveaux[i]:gsub("%.json", "")
+            local curseur = i == choix and "> " or "   "
+            gfx.drawText(curseur .. nom, 20, 40 + (i - premier) * 22)
+        end 
+
+        if playdate.buttonJustPressed(playdate.kButtonA) then
+            lancerNiveau(niveaux[choix])
+        end 
 
 
+    elseif etat == "fin" then
+        ecranResultat("Niveau termine !")
+    
+    elseif etat == "perdu" then
+        ecranResultat("Perdu !")
     end
+
+
     playdate.timer.updateTimers()
 end
 
-function gameSetup()
-
-    playerSprite = Player(0, 0)
-    Camera.initFond()
-    chargerNiveau("levels/niveau1.json", playerSprite)
-
-end 
-
-function gameEnd()
-    etat = "fin"
-    gfx.sprite.removeAll()
-    gfx.sprite.update()
-
-    playdate.timer.performAfterDelay(3000, function() 
-        playdate:restart()
-    end)
-    
-end 
 
 --debug
 function playdate.keyPressed(key)
     if key == "p" and etat == "jeu" then
         print( "X : " .. tostring(playerSprite.x) .. ", Y : " .. tostring(playerSprite.y) ) 
     end 
-end 
+end

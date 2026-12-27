@@ -2,9 +2,13 @@ local gfx = playdate.graphics
 
 local types = {
     sol = function(o) Sol(o.x, o.y, o.largeur) end,
-    victime = function(o) Victime(o.x, o.y) end,
+    victime = function(o) 
+        Victime(o.x, o.y) 
+        totalVictimes = totalVictimes + 1
+    end,
     rampe = function(o) Rampe(o.x, o.y) end,
     stop = function(o) Stop(o.x, o.y) end,
+    drapeau = function(o) Drapeau(o.x, o.y) end,
 }
 
 function chargerNiveau(chemin, player)
