@@ -23,6 +23,7 @@ local etat = "titre"
 local menu = Menu()
 
 local niveaux, choix = {}, 1
+local minuterieFin = nil
 
 local function listerNiveaux()
     niveaux = {}
@@ -41,6 +42,12 @@ local function listerNiveaux()
 end 
 
 local function lancerNiveau(fichier)
+    if minuterieFin then
+        minuterieFin:remove()
+        minuterieFin = nil
+    end
+    playdate.resetElapsedTime()   -- évite un dt énorme à la première image
+
     gfx.sprite.removeAll()
     Camera.initFond()
     Camera.x, Camera.y = 0, 0
@@ -66,16 +73,6 @@ local function ecranResultat(titre)
     end 
 end 
 
-function gameEnd()
-    etat = "fin"
-    gfx.sprite.removeAll()
-    gfx.sprite.update()
-
-    playdate.timer.performAfterDelay(3000, function() 
-        playdate:restart()
-    end)
-    
-end 
 
 function playdate.update()
 
@@ -112,17 +109,19 @@ function playdate.update()
         gfx.setColor(gfx.kColorBlack)
         gfx.drawText(texteScore, x, y)
 
-        if playerSprite.isDead then 
-            playdate.timer.performAfterDelay(3000, function()
-                etat = "perdu"
-            end)
-        end 
+        if not minuterieFin then
+            if playerSprite.isDead then 
+                minuterieFin = playdate.timer.performAfterDelay(3000, function()
+                    etat = "perdu"
+                end)
+            end 
 
-        if playerSprite.reachedEnd then
-            playdate.timer.performAfterDelay(100, function()
-                etat = "fin"
-            end)
-        end 
+            if playerSprite.reachedEnd then
+                minuterieFin = playdate.timer.performAfterDelay(100, function()
+                    etat = "fin"
+                end)
+            end 
+        end
 
     elseif etat == "selection" then
         if playdate.buttonJustPressed(playdate.kButtonDown) then

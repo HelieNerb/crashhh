@@ -26,22 +26,23 @@
     {"type":"victime","x":2404,"y":467},
     {"type":"victime","x":1920,"y":467},
     {"type":"rampe","x":2488,"y":473},
-    {"type":"sol","x":2400,"y":312,"largeur":400},
+    {"type":"sol","x":2400,"y":312,"largeur":240},
     {"type":"sol","x":2700,"y":484,"largeur":310},
     {"type":"victime","x":2768,"y":463},
     {"type":"victime","x":2848,"y":463},
     {"type":"victime","x":2936,"y":463},
-    {"type":"sol","x":2840,"y":396,"largeur":200},
+    {"type":"sol","x":2840,"y":420,"largeur":200},
     {"type":"victime","x":2500,"y":291},
     {"type":"victime","x":2600,"y":291},
-    {"type":"victime","x":2704,"y":291},
     {"type":"stop","x":2420,"y":291},
     {"type":"stop","x":1612,"y":467},
     {"type":"stop","x":3008,"y":463},
-    {"type":"rampe","x":3028,"y":381},
+    {"type":"rampe","x":3028,"y":405},
     {"type":"sol","x":3552,"y":280,"largeur":310},
     {"type":"victime","x":3608,"y":259},
     {"type":"victime","x":3712,"y":259},
-    {"type":"drapeau","x":3848,"y":259}
+    {"type":"drapeau","x":3848,"y":259},
+    {"type":"sol","x":2672,"y":368,"largeur":110},
+    {"type":"victime","x":2728,"y":347}
   ]
 }
